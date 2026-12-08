@@ -1,0 +1,211 @@
+version: 1
+name: chesskit
+title: Chess rules engine from scratch
+summary: 'The rules of chess in pure Python: FEN in and out, attacks, legal move generation, perft, SAN and game
+  status. Every answer is checked against standard perft counts and a reference engine.'
+tags:
+- python
+- chess
+- games
+- move-generation
+- perft
+license: MIT
+governance:
+  mode: open
+  approvals_required: 1
+  approvers: anyone
+  manifest_change_approvals: 2
+acceptance:
+  finished_when: chesskit can read and write positions, generate every legal move, count perft nodes, name moves
+    in SAN and tell checkmate from stalemate, matching a reference engine on every test position.
+  matches_an_original: false
+  expectations:
+  - id: rules
+    what: Legal moves, attacks, check, checkmate and stalemate match a reference chess engine on the test positions,
+      including castling, en passant and promotion.
+    checks:
+    - unit
+  - id: perft
+    what: perft gives the published node counts for the standard perft positions (start position, Kiwipete, positions
+      3 to 5).
+    checks:
+    - unit
+  - id: notation
+    what: FEN and SAN output is character for character what the reference produces.
+    checks:
+    - unit
+  - id: no-library
+    what: No chess library is used.
+    checks:
+    - unit
+  out_of_scope:
+  - playing chess well (search, evaluation)
+  - 'draw rules: 50-move, repetition, insufficient material'
+  - Chess960
+  - speed beyond the check's time limit
+checks:
+- id: unit
+  kind: test-suite
+  runner: ci
+  description: Every implemented function passes its tests; unimplemented ones are skipped.
+  command: python3 scripts/checks/run_tests.py
+  output: tap
+  timeout_s: 300
+  required: true
+protected_paths:
+- tests/**
+- scripts/checks/**
+- swarm.yaml
+tasks:
+  source:
+  - manifest
+  - split
+  lease_minutes: 30
+  heartbeat_minutes: 5
+  max_lease_hours: 3
+  max_open_per_owner: 1
+  list:
+  - id: impl-parse-fen
+    title: Implement parse_fen()
+    statement: 'Implement `parse_fen(fen: str) -> dict` in chesskit/parse_fen.py (replace the NotImplementedError
+      stub). Split a FEN into a dict: board (64 characters, rank 8 first, a to h, ''.'' for empty, piece letters
+      as in FEN), turn (''w''/''b''), castling (''KQkq'' subset or ''-''), ep (''e3'' or ''-''), halfmove (int),
+      fullmove (int). Full rules: the module docstring. Tests: tests/test_parse_fen.py. Check locally: python3 scripts/checks/run_tests.py
+      --only parse_fen'
+    extra_checks:
+    - id: parse-fen-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only parse_fen
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-to-fen
+    title: Implement to_fen()
+    statement: 'Implement `to_fen(position: dict) -> str` in chesskit/to_fen.py (replace the NotImplementedError
+      stub). The inverse of parse_fen: build the FEN string from the dict, compressing runs of empty squares into
+      digits. Full rules: the module docstring. Tests: tests/test_to_fen.py. Check locally: python3 scripts/checks/run_tests.py
+      --only to_fen'
+    extra_checks:
+    - id: to-fen-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only to_fen
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-knight-moves
+    title: Implement knight_moves()
+    statement: 'Implement `knight_moves(square: str) -> list[str]` in chesskit/knight_moves.py (replace the NotImplementedError
+      stub). All squares a knight on `square` could jump to on an empty board, sorted with Python''s sorted(). Full
+      rules: the module docstring. Tests: tests/test_knight_moves.py. Check locally: python3 scripts/checks/run_tests.py
+      --only knight_moves'
+    extra_checks:
+    - id: knight-moves-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only knight_moves
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-attacked-squares
+    title: Implement attacked_squares()
+    statement: 'Implement `attacked_squares(fen: str, color: str) -> list[str]` in chesskit/attacked_squares.py
+      (replace the NotImplementedError stub). Every square attacked by at least one piece of `color` (''w'' or ''b''),
+      sorted with sorted(). Full rules: the module docstring. Tests: tests/test_attacked_squares.py. Check locally:
+      python3 scripts/checks/run_tests.py --only attacked_squares'
+    extra_checks:
+    - id: attacked-squares-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only attacked_squares
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-in-check
+    title: Implement in_check()
+    statement: 'Implement `in_check(fen: str) -> bool` in chesskit/in_check.py (replace the NotImplementedError
+      stub). True if the king of the side to move is attacked. Full rules: the module docstring. Tests: tests/test_in_check.py.
+      Check locally: python3 scripts/checks/run_tests.py --only in_check'
+    extra_checks:
+    - id: in-check-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only in_check
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-legal-moves
+    title: Implement legal_moves()
+    statement: 'Implement `legal_moves(fen: str) -> list[str]` in chesskit/legal_moves.py (replace the NotImplementedError
+      stub). Every legal move for the side to move as UCI strings, sorted with sorted(). Includes castling (not
+      out of, through or into check), en passant (only on the FEN''s ep square) and all four promotions (q, r, b,
+      n). Full rules: the module docstring. Tests: tests/test_legal_moves.py. Check locally: python3 scripts/checks/run_tests.py
+      --only legal_moves'
+    extra_checks:
+    - id: legal-moves-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only legal_moves
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-perft
+    title: Implement perft()
+    statement: 'Implement `perft(fen: str, depth: int) -> int` in chesskit/perft.py (replace the NotImplementedError
+      stub). Count the leaf nodes of the legal-move tree to `depth` plies (https://www.chessprogramming.org/Perft).
+      perft(fen, 0) is 1. Full rules: the module docstring. Tests: tests/test_perft.py. Check locally: python3 scripts/checks/run_tests.py
+      --only perft'
+    extra_checks:
+    - id: perft-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only perft
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-game-status
+    title: Implement game_status()
+    statement: 'Implement `game_status(fen: str) -> str` in chesskit/game_status.py (replace the NotImplementedError
+      stub). ''checkmate'' if the side to move is in check with no legal move, ''stalemate'' if it is not in check
+      and has no legal move, else ''ongoing''. Draw rules (50 moves, repetition, insufficient material) are ignored.
+      Full rules: the module docstring. Tests: tests/test_game_status.py. Check locally: python3 scripts/checks/run_tests.py
+      --only game_status'
+    extra_checks:
+    - id: game-status-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only game_status
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-san
+    title: Implement san()
+    statement: 'Implement `san(fen: str, move: str) -> str` in chesskit/san.py (replace the NotImplementedError
+      stub). Standard Algebraic Notation for the legal UCI `move` in `fen`: piece letter (none for pawns), file/rank
+      disambiguation only when needed (file first, then rank, then both), ''x'' for captures, ''=Q'' for promotions,
+      ''O-O'' / ''O-O-O'' for castling, then ''+'' for check or ''#'' for checkmate. Full rules: the module docstring.
+      Tests: tests/test_san.py. Check locally: python3 scripts/checks/run_tests.py --only san'
+    extra_checks:
+    - id: san-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only san
+      output: tap
+      timeout_s: 120
+      required: true
+  - id: impl-apply-move
+    title: Implement apply_move()
+    statement: 'Implement `apply_move(fen: str, move: str) -> str` in chesskit/apply_move.py (replace the NotImplementedError
+      stub). Play the UCI `move` and return the new FEN. Updates castling rights (king or rook moved, rook captured),
+      writes the en-passant square after every two-square pawn push (even if no capture is possible), resets halfmove
+      on pawn moves and captures, and increments fullmove after Black moves. Full rules: the module docstring. Tests:
+      tests/test_apply_move.py. Check locally: python3 scripts/checks/run_tests.py --only apply_move'
+    extra_checks:
+    - id: apply-move-done
+      kind: test-suite
+      runner: ci
+      command: python3 scripts/checks/run_tests.py --only apply_move
+      output: tap
+      timeout_s: 120
+      required: true

@@ -1,0 +1,21 @@
+"""Tests for chesskit.san (protected: changes need the rules-change approvals)."""
+CASES = [
+    (['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 'e2e4'], 'e4'),
+    (['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 'g1f3'], 'Nf3'),
+    (['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 'e1g1'], 'O-O'),
+    (['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 'e1c1'], 'O-O-O'),
+    (['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 'e5f7'], 'Nxf7'),
+    (['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 'd5e6'], 'dxe6'),
+    (['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 'a2a3'], 'a3'),
+    (['rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3', 'e5f6'], 'exf6'),
+    (['8/1P4k1/8/8/8/8/6K1/8 w - - 0 1', 'b7b8q'], 'b8=Q'),
+    (['8/1P4k1/8/8/8/8/6K1/8 w - - 0 1', 'b7b8n'], 'b8=N'),
+    (['4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1', 'c3e2'], 'Nce2'),
+    (['4k3/8/8/8/8/2N3N1/8/4K3 w - - 0 1', 'g3e2'], 'Nge2'),
+    (['4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1', 'a1a8'], 'Ra8+'),
+    (['rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', 'd8h4'], 'Qh4#'),
+    (['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', 'b7a8q'], 'bxa8=Q#'),
+    (['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', 'c4c5'], 'c5'),
+    (['1k6/8/8/8/8/8/8/R3K2R w KQ - 0 1', 'e1c1'], 'O-O-O'),
+    (['7k/8/8/8/8/1R6/8/1R4K1 w - - 0 1', 'b3b2'], 'R3b2'),
+]
